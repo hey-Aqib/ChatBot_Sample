@@ -1,0 +1,35 @@
+# Render Blueprint: dono services ek sath deploy hongi
+services:
+  - type: web
+    name: support-agent-backend
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: LANGSMITH_TRACING
+        value: "true"
+      - key: LANGSMITH_API_KEY
+        sync: false
+      - key: LANGSMITH_PROJECT
+        value: ecommerce-support-agent
+      - key: FRONTEND_URL
+        sync: false   # frontend deploy hone ke baad uska URL yahan dalo
+
+  - type: web
+    name: support-agent-frontend
+    runtime: node
+    rootDir: frontend
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        sync: false   # backend ka URL yahan dalo (build se pehle)
